@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Calculator</title>
+    <style>
+        /* Simple Reset and Centering */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        /* Calculator Container */
+        .calculator {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            width: 300px;
+        }
+
+        /* Display Screen */
+        #display {
+            width: 100%;
+            height: 60px;
+            margin-bottom: 20px;
+            font-size: 2rem;
+            text-align: right;
+            padding: 10px;
+            box-sizing: border-box;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            background-color: #fafafa;
+            color: #333;
+        }
+
+        /* Button Grid */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+
+        /* Button Styling */
+        button {
+            padding: 15px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            background-color: #e0e0e0;
+            color: #333;
+        }
+
+        button:hover {
+            background-color: #d0d0d0;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        /* Specific Colors */
+        .operator {
+            background-color: #ff9f43;
+            color: white;
+        }
+        
+        .clear {
+            background-color: #ff6b6b;
+            color: white;
+        }
+
+        .equals {
+            background-color: #1dd1a1;
+            color: white;
+            grid-column: span 4; /* Make equals button wide */
+        }
+
+        .equals:hover { background-color: #10ac84; }
+        .operator:hover { background-color: #ee8e33; }
+        .clear:hover { background-color: #ee5b5b; }
+
+    </style>
+</head>
+<body>
+
+<div class="calculator">
+    <input type="text" id="display" readonly>
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button class="operator" onclick="appendToDisplay('/')">/</button>
+        <button class="operator" onclick="appendToDisplay('*')">×</button>
+        <button class="operator" onclick="deleteLast()">⌫</button>
+        
+        <button onclick="appendToDisplay('7')">7</button>
+        <button onclick="appendToDisplay('8')">8</button>
+        <button onclick="appendToDisplay('9')">9</button>
+        <button class="operator" onclick="appendToDisplay('-')">-</button>
+        
+        <button onclick="appendToDisplay('4')">4</button>
+        <button onclick="appendToDisplay('5')">5</button>
+        <button onclick="appendToDisplay('6')">6</button>
+        <button class="operator" onclick="appendToDisplay('+')">+</button>
+        
+        <button onclick="appendToDisplay('1')">1</button>
+        <button onclick="appendToDisplay('2')">2</button>
+        <button onclick="appendToDisplay('3')">3</button>
+        <button onclick="appendToDisplay('.')">.</button>
+
+        <button onclick="appendToDisplay('0')" style="grid-column: span 2;">0</button>
+        <button class="equals" onclick="calculateResult()">=</button>
+    </div>
+</div>
+
+<script>
+    const display = document.getElementById('display');
+
+    // Add number or operator to display
+    function appendToDisplay(input) {
+        display.value += input;
+    }
+
+    // Clear entire screen
+    function clearDisplay() {
+        display.value = '';
+    }
+
+    // Delete last character
+    function deleteLast() {
+        display.value = display.value.toString().slice(0, -1);
+    }
+
+    // Calculate Result
+    function calculateResult() {
+        try {
+            // Evaluate the math string safely
+            if(display.value === "") return;
+            
+            const result = eval(display.value);
+            display.value = result;
+            
+            // PLAY SOUND HERE
+            playSuccessSound();
+            
+        } catch (error) {
+            display.value = 'Error';
+            setTimeout(() => clearDisplay(), 1000);
+        }
+    }
+
+    // Sound Generator (No external file needed)
+    function playSuccessSound() {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const oscillator = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(500, audioCtx.currentTime); // Start freq
+        oscillator.frequency.exponentialRampToValueAtTime(1000, audioCtx.currentTime + 0.1); // Slide up
+        
+        gainNode.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.5);
+
+        oscillator.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+
+        oscillator.start();
+        oscillator.stop(audioCtx.currentTime + 0.5);
+    }
+</script>
+
+</body>
+</html>
